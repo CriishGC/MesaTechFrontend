@@ -4,7 +4,8 @@ import { AuthenticatedTemplate, UnauthenticatedTemplate, useMsal } from '@azure/
 import { loginRequest, apiRequest } from './authConfig';
 import { useEffect, useState } from 'react';
 import Axios from 'axios';
-
+// Eliminar
+import SolicitudesFalsas from './purebaSolicitud';
 
 function App() {
 
@@ -97,6 +98,10 @@ function App() {
               {" "}
               {JSON.stringify(accounts[0].idTokenClaims)}
             </p>
+
+            <div>
+              <SolicitudesFalsas/> 
+            </div>
           </>
         )}
         <button onClick={cerrarSesion} className="btn btn-danger">
