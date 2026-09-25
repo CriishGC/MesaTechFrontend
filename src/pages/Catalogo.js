@@ -1,8 +1,4 @@
-import {
-    useCallback,
-    useEffect,
-    useState
-} from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { useMsal } from "@azure/msal-react";
 

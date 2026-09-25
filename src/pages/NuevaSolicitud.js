@@ -29,6 +29,8 @@ function NuevaSolicitudPage({
 
     const [cargandoCatalogo, setCargandoCatalogo] = useState(true);
 
+    const [errorCatalogo, setErrorCatalogo] = useState("");
+
     useEffect(() => {
 
         const cargarCatalogo = async () => {
@@ -38,6 +40,7 @@ function NuevaSolicitudPage({
             }
 
             setCargandoCatalogo(true);
+            setErrorCatalogo("");
 
             try {
 
@@ -73,6 +76,11 @@ function NuevaSolicitudPage({
                     "Error al cargar catálogo:",
                     error
                 );
+
+                setErrorCatalogo(
+                    "No fue posible cargar las categorías y prioridades."
+                );
+
             } finally {
                 setCargandoCatalogo(false);
             }
@@ -256,24 +264,15 @@ function NuevaSolicitudPage({
                                     name="categoria"
                                     value={formulario.categoria}
                                     onChange={manejarCambio}
+                                    disabled={cargandoCatalogo}
                                     required
                                 >
 
                                     <option value="">
-                                        Seleccionar categoría
-                                    </option>
-
-                                    {/*
-                                        TEMPORAL.
-
-                                        Después estas opciones
-                                        vendrán desde:
-
-                                        GET /v1/catalogo/categorias
-                                    */}
-
-                                    <option value="">
-                                        Seleccionar categoría
+                                        {cargandoCatalogo
+                                            ? "Cargando categorías..."
+                                            : "Seleccionar categoría"
+                                        }
                                     </option>
 
                                     {categorias.map((categoria) => (
@@ -306,28 +305,38 @@ function NuevaSolicitudPage({
                                     name="prioridad"
                                     value={formulario.prioridad}
                                     onChange={manejarCambio}
+                                    disabled={cargandoCatalogo}
                                     required
                                 >
 
                                     <option value="">
-                                        Seleccionar prioridad
+                                        {cargandoCatalogo
+                                            ? "Cargando prioridades..."
+                                            : "Seleccionar prioridad"
+                                        }
                                     </option>
 
                                     {prioridades.map((prioridad) => (
 
                                         <option
-                                            key={prioridad.id || prioridad.nombre}
-                                            value={prioridad.nombre || prioridad}
+                                            key={prioridad.id}
+                                            value={prioridad.nivel}
                                         >
-                                            {prioridad.nombre || prioridad}
+                                            {prioridad.nivel}
                                         </option>
-
                                     ))}
 
                                 </select>
                             </div>
                         </div>
 
+                        {errorCatalogo && (
+
+                            <div className="error-message">
+                                {errorCatalogo}
+                            </div>
+
+                        )}
 
                         <div className="form-information">
 

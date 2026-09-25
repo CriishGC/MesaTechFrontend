@@ -4,10 +4,7 @@ import {
 } from "react";
 
 import { useMsal } from "@azure/msal-react";
-
-import {
-    obtenerMisSolicitudes
-} from "../services/solicitudesService";
+import { obtenerMisSolicitudes } from "../services/solicitudesService";
 
 
 function MisSolicitudesPage({
@@ -179,8 +176,12 @@ function MisSolicitudesPage({
                         .toLowerCase()
                         .includes(
                             textoBusqueda
+                        ) ||
+                    categoria
+                        .toLowerCase()
+                        .includes(
+                            textoBusqueda
                         );
-
 
                 const coincideEstado =
                     estadoFiltro ===
@@ -472,7 +473,6 @@ function MisSolicitudesPage({
 
                                             </td>
 
-
                                             <td>
 
                                                 <EstadoBadge
@@ -482,7 +482,6 @@ function MisSolicitudesPage({
                                                 />
 
                                             </td>
-
 
                                             <td>
 
@@ -505,37 +504,25 @@ function MisSolicitudesPage({
                                                 >
                                                     Ver detalle
                                                 </button>
-
                                             </td>
 
                                         </tr>
-
                                     )
                                 )}
 
                             </tbody>
-
                         </table>
-
                     </div>
-
                 )}
-
             </div>
 
-
             {solicitudSeleccionada && (
-
                 <div className="modal-overlay">
-
                     <div className="detail-modal">
-
                         <div className="detail-header">
-
                             <h2>
                                 Solicitud #{solicitudSeleccionada.id}
                             </h2>
-
 
                             <button
                                 className="modal-close"
@@ -550,7 +537,6 @@ function MisSolicitudesPage({
 
                         </div>
 
-
                         <div className="detail-content">
 
                             <Detalle
@@ -560,14 +546,12 @@ function MisSolicitudesPage({
                                 }
                             />
 
-
                             <Detalle
                                 titulo="Descripción"
                                 valor={
                                     solicitudSeleccionada.descripcion
                                 }
                             />
-
 
                             <Detalle
                                 titulo="Categoría"
@@ -577,7 +561,6 @@ function MisSolicitudesPage({
                                     )
                                 }
                             />
-
 
                             <Detalle
                                 titulo="Prioridad"
@@ -625,9 +608,7 @@ function MisSolicitudesPage({
             )}
 
         </div>
-
     );
-
 }
 
 
@@ -647,13 +628,10 @@ function Detalle({
             <strong>
                 {valor || "-"}
             </strong>
-
         </div>
 
     );
-
 }
-
 
 // Esto es más que nada para que se vea bonito el estado
 function EstadoBadge({
@@ -668,7 +646,6 @@ function EstadoBadge({
                 "-"
             );
 
-
     return (
 
         <span
@@ -682,7 +659,6 @@ function EstadoBadge({
     );
 
 }
-
 
 // Lo mismo, pero con prioridad (todas se muestran en minusc)
 function PrioridadBadge({
@@ -708,7 +684,6 @@ function PrioridadBadge({
 
 }
 
-
 function obtenerCategoria(
     categoria
 ) {
@@ -732,7 +707,6 @@ function obtenerCategoria(
     );
 
 }
-
 
 function obtenerPrioridad(
     prioridad
@@ -758,21 +732,17 @@ function obtenerPrioridad(
 
 }
 
-
 function obtenerSolicitante(
     solicitud
 ) {
-
     const solicitante =
         solicitud.usuarioSolicitante ||
         solicitud.solicitante ||
         solicitud.usuario;
 
-
     if (!solicitante) {
         return "-";
     }
-
 
     if (
         typeof solicitante ===
@@ -782,7 +752,6 @@ function obtenerSolicitante(
         return solicitante;
 
     }
-
 
     return (
         solicitante.correo ||
@@ -794,14 +763,12 @@ function obtenerSolicitante(
 
 }
 
-
 // Formato fecha
 function formatearFecha(fecha) {
 
     if (!fecha) {
         return "-";
     }
-
 
     const fechaObjeto =
         new Date(fecha);
@@ -816,7 +783,6 @@ function formatearFecha(fecha) {
         return fecha;
 
     }
-
 
     return fechaObjeto.toLocaleString(
         "es-CL",

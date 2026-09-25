@@ -1,8 +1,6 @@
 import axios from "axios";
 
-import {
-    apiRequest
-} from "../authConfig";
+import { apiRequest } from "../authConfig";
 
 
 const API_BASE_URL =
@@ -49,6 +47,12 @@ export async function requestConToken(
     const accessToken =
         tokenResponse.accessToken;
 
+
+        console.log(
+    "API REQUEST:",
+    config.method,
+    `${API_BASE_URL}${config.url}`
+);
 
     return axios({
 

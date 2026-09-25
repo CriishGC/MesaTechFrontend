@@ -11,7 +11,6 @@ function LoginPage() {
             .catch((error) => {
                 console.error("Error al iniciar sesión:", error);
             });
-
     };
 
     return (

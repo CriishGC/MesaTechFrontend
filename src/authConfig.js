@@ -19,6 +19,6 @@ export const loginRequest = {
 
 export const apiRequest = {
     scopes: [
-        "api://a8e89fa3-198a-4799-94c9-1ed15f32f248/access_as_user"
+        "api://a8e89fa3-198a-4799-94c9-1ed15f32f248/accesos_usuarios"
     ]
 };

@@ -1,13 +1,10 @@
-import {
-    useEffect,
-    useState
-} from "react";
-
+import { useEffect, useState } from "react";
 import { useMsal } from "@azure/msal-react";
 
 import {
     obtenerTodasSolicitudes,
-    actualizarEstadoSolicitud
+    actualizarEstadoSolicitud,
+    obtenerSolicitudV2
 } from "../services/solicitudesService";
 
 
@@ -24,6 +21,18 @@ function TodasSolicitudesPage() {
         solicitudSeleccionada,
         setSolicitudSeleccionada
     ] = useState(null);
+
+    const [versionApi, setVersionApi] =
+        useState("");
+
+    const [esCerradaV2, setEsCerradaV2] =
+        useState(false);
+
+    const [cargandoDetalle, setCargandoDetalle] =
+        useState(false);
+
+    const [errorDetalle, setErrorDetalle] =
+        useState("");
 
     const [
         solicitudCambioEstado,

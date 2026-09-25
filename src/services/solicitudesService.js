@@ -1,6 +1,4 @@
-import {
-    requestConToken
-} from "./api";
+import { requestConToken } from "./api";
 
 
 export async function crearSolicitud(
@@ -79,6 +77,26 @@ export async function actualizarEstadoSolicitud(
                 data: {
                     estado: estado
                 }
+            }
+        );
+
+    return response.data;
+}
+
+// Versión 2
+export async function obtenerSolicitudV2(
+    instance,
+    account,
+    id
+) {
+
+    const response =
+        await requestConToken(
+            instance,
+            account,
+            {
+                method: "GET",
+                url: `/v2/solicitudes/${id}`
             }
         );
 

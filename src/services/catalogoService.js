@@ -1,6 +1,4 @@
-import {
-    requestConToken
-} from "./api";
+import { requestConToken } from "./api";
 
 
 export async function obtenerCatalogo(

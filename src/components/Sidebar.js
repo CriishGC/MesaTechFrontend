@@ -9,7 +9,6 @@ export function Sidebar({
     rol
 }) {
 
-    const esCliente = rol === "Cliente";
     const esOperador = rol === "Operador";
     const esAdmin = rol === "Administrador";
 
