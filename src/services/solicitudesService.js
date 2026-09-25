@@ -1,0 +1,62 @@
+import {
+    requestConToken
+} from "./api";
+
+
+export async function crearSolicitud(
+    instance,
+    account,
+    solicitud
+) {
+
+    const response =
+        await requestConToken(
+            instance,
+            account,
+            {
+                method: "POST",
+                url: "/v1/solicitudes",
+                data: solicitud
+            }
+        );
+
+    return response.data;
+}
+
+
+export async function obtenerMisSolicitudes(
+    instance,
+    account
+) {
+
+    const response =
+        await requestConToken(
+            instance,
+            account,
+            {
+                method: "GET",
+                url: "/v1/solicitudes/mias"
+            }
+        );
+
+    return response.data;
+}
+
+
+export async function obtenerTodasSolicitudes(
+    instance,
+    account
+) {
+
+    const response =
+        await requestConToken(
+            instance,
+            account,
+            {
+                method: "GET",
+                url: "/v1/solicitudes"
+            }
+        );
+
+    return response.data;
+}

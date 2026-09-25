@@ -1,0 +1,119 @@
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background:
+        radial-gradient(circle at top left,
+            #dcebff,
+            transparent 40%),
+        linear-gradient(135deg,
+            #f8fbff,
+            #eef4fb);
+
+    padding: 20px;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 440px;
+
+    background-color: white;
+
+    padding: 45px 40px;
+
+    border-radius: 18px;
+
+    box-shadow:
+        0 15px 40px rgba(20, 50, 90, 0.12);
+
+    text-align: center;
+}
+
+.login-logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    gap: 10px;
+
+    margin-bottom: 35px;
+}
+
+.cloud-icon {
+    font-size: 42px;
+    color: #0667d8;
+}
+
+.logo-mesa {
+    font-size: 24px;
+    font-weight: 700;
+    color: #10264d;
+
+    margin-right: 5px;
+}
+
+.logo-cloud {
+    font-size: 24px;
+    font-weight: 700;
+    color: #0874e8;
+}
+
+.login-card h1 {
+    color: #13264a;
+
+    font-size: 30px;
+    font-weight: 700;
+
+    margin-bottom: 12px;
+}
+
+.login-subtitle {
+    color: #6b778c;
+
+    font-size: 15px;
+    line-height: 1.6;
+
+    margin-bottom: 32px;
+}
+
+.microsoft-button {
+    width: 100%;
+
+    border: none;
+
+    background-color: #086ad8;
+    color: white;
+
+    padding: 14px 20px;
+
+    border-radius: 9px;
+
+    font-size: 15px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+.microsoft-button:hover {
+    background-color: #0059bd;
+
+    transform: translateY(-1px);
+}
+
+.microsoft-icon {
+    margin-right: 10px;
+
+    font-size: 18px;
+}
+
+.login-security {
+    margin-top: 24px;
+
+    color: #778399;
+
+    font-size: 13px;
+}

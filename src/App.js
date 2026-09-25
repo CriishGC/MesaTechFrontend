@@ -1,115 +1,178 @@
-import logo from './logo.svg';
 import './App.css';
-import { AuthenticatedTemplate, UnauthenticatedTemplate, useMsal } from '@azure/msal-react';
-import { loginRequest, apiRequest } from './authConfig';
-import { useEffect, useState } from 'react';
-import Axios from 'axios';
-// Eliminar
-import SolicitudesFalsas from './purebaSolicitud';
+import './styles/dashboard.css';
+import {
+  AuthenticatedTemplate,
+  UnauthenticatedTemplate,
+  useMsal
+} from '@azure/msal-react';
+import Layout from './components/Layout';
+import { useState } from 'react';
+
+// No me deja poner la ruta completaa T-T
+import LoginPage from './pages/LoginPage';
+import MisSolicitudesPage from './pages/MisSolicitudes';
+import NuevaSolicitudPage from './pages/NuevaSolicitud';
+
 
 function App() {
 
   const { instance, accounts } = useMsal();
-  const [usuarioBackend, setUsuarioBackend] = useState(null);
-  const [errorBackend, setErrorBackend] = useState(null);
 
-
-  const iniciarSesion = () => {
-    instance.loginRedirect(loginRequest)
-      .catch(error => {
-        console.error(error);
-      });
-  }
+  const [vistaActual, setVistaActual] =
+    useState("mis-solicitudes");
 
   const cerrarSesion = () => {
     instance.logoutRedirect();
-  }
-  
-  useEffect(() => {
+  };
+
+  // ------------ ROL ------------
+  const obtenerRol = () => {
     if (accounts.length === 0) {
-      return;
+      return "Cliente";
     }
 
-    const obtenerUsuarioBackend = async () => {
-      try {
-        // solicitar a Entra ID un access token
-        const tokenResponse = await instance.acquireTokenSilent({...apiRequest, account: accounts[0]});
-        const accessToken = tokenResponse.accessToken;
-        console.log(accessToken);
-        
-        // consumir servicio ahora que tenemos access token
-        Axios.get("http://localhost:8080/api/usuario", { headers: { Authorization: `Bearer ${accessToken}` }})
-          .then((response) => {
-            console.log(response.data);
-            setUsuarioBackend(response.data);
-          })
-          .catch(
-            (error) => {
-              console.log(error);
-              setErrorBackend("Error consultando api");
+    const roles =
+      accounts[0]?.idTokenClaims?.roles || [];
+
+
+    if (roles.includes("ROL_ADMIN")) {
+      return "Administrador";
+    }
+
+
+    if (roles.includes("ROL_OPERADOR")) {
+      return "Operador";
+    }
+
+
+    if (roles.includes("ROL_CLIENTE")) {
+      return "Cliente";
+    }
+
+    return "Cliente";
+  }
+
+
+  // ------------ VISTAS ------------
+  const renderizarVista = () => {
+
+    switch (vistaActual) {
+
+      case "mis-solicitudes":
+        return (
+          <MisSolicitudesPage
+            onNuevaSolicitud={() =>
+              setVistaActual(
+                "nueva-solicitud"
+              )
             }
-          )
-      } catch (error) {
-        console.log("Error obteniendo datos", error);
-        setErrorBackend("No fue posible obtener el access token");
-      }
+          />
+        );
+
+      case "nueva-solicitud":
+
+        return (
+          <NuevaSolicitudPage
+
+            onCancelar={() =>
+              setVistaActual(
+                "mis-solicitudes"
+              )
+            }
+
+            onSolicitudCreada={() =>
+              setVistaActual(
+                "mis-solicitudes"
+              )
+            }
+          />
+        );
+
+      case "todas-solicitudes":
+        return (
+          <div className="page-container">
+            <div className="page-heading">
+              <div>
+                <h1>
+                  Todas las solicitudes
+                </h1>
+                <p>
+                  vale x 1 vista de admin y operador
+                </p>
+              </div>
+            </div>
+          </div>
+        );
+
+      case "catalogo":
+        return (
+
+          <div className="page-container">
+            <div className="page-heading">
+              <div>
+                <h1>
+                  Catálogo
+                </h1>
+                <p>
+                  Administración de categorías
+                  y prioridades.
+                </p>
+              </div>
+            </div>
+          </div>
+        );
+
+
+      case "inicio":
+        return (
+
+          <div className="page-container">
+            <div className="page-heading">
+              <div>
+                <h1>
+                  MesaTech Cloud
+                </h1>
+                <p>
+                  Plataforma de gestión
+                  de soporte tecnológico.
+                </p>
+              </div>
+            </div>
+          </div>
+        );
+
+      default:
+
+        return null;
     }
 
-    obtenerUsuarioBackend();
-  }, [accounts, instance]);
+  };
 
   return (
-    <div className="container" style={{ padding: "30px" }}>
-      <h1>Login con Microsoft Entra ID</h1>
+    <>
+      {/* No autenticado */}
       <UnauthenticatedTemplate>
-        <p className="alert alert-danger mt-3">
-          El usuario no está autenticado.
-        </p>
-        <button onClick={iniciarSesion} className="btn btn-primary">
-          Iniciar sesión
-        </button>
+        <LoginPage />
       </UnauthenticatedTemplate>
 
-
       <AuthenticatedTemplate>
-        <h2>Usuario autenticado</h2>
         {accounts.length > 0 && (
-          <>
-            <p>
-              Nombre:
-              {" "}
-              {accounts[0].name}
-            </p>
 
-            <p>
-              Usuario:
-              {" "}
-              {accounts[0].username}
-            </p>
+          <Layout
+            usuario={accounts[0]}
+            rol={obtenerRol()}
+            vistaActual={vistaActual}
+            onNavigate={setVistaActual}
+            onLogout={cerrarSesion}
+          >
+            {renderizarVista()}
+          </Layout>
 
-            <p>
-              id:
-              {" "}
-              {accounts[0].idTokenClaims.oid}
-            </p>
-
-            <p>
-              idTokenClaims:
-              {" "}
-              {JSON.stringify(accounts[0].idTokenClaims)}
-            </p>
-
-            <div>
-              <SolicitudesFalsas/> 
-            </div>
-          </>
         )}
-        <button onClick={cerrarSesion} className="btn btn-danger">
-          Cerrar sesión
-        </button>
+
       </AuthenticatedTemplate>
 
-    </div>
+    </>
   );
 }
 
