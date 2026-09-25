@@ -1,9 +1,18 @@
 import axios from "axios";
-import { apiRequest as msalApiRequest } from "../authConfig";
+
+import {
+    apiRequest
+} from "../authConfig";
+
 
 const API_BASE_URL =
-    process.env.REACT_APP_API_BASE_URL ||
-    "http://localhost:8080";
+    (
+        process.env.REACT_APP_API_BASE_URL ||
+        ""
+    ).replace(
+        /\/+$/,
+        ""
+    );
 
 
 export async function requestConToken(
@@ -13,16 +22,26 @@ export async function requestConToken(
 ) {
 
     if (!account) {
+
         throw new Error(
             "No existe un usuario autenticado."
         );
+
     }
 
 
-    // Obtiene Access Token desde MSAL
+    if (!API_BASE_URL) {
+
+        throw new Error(
+            "REACT_APP_API_BASE_URL no está configurada."
+        );
+
+    }
+
+
     const tokenResponse =
         await instance.acquireTokenSilent({
-            ...msalApiRequest,
+            ...apiRequest,
             account: account
         });
 
@@ -31,13 +50,15 @@ export async function requestConToken(
         tokenResponse.accessToken;
 
 
-    // Ejecuta la petición agregando Bearer Token
     return axios({
+
         ...config,
 
-        baseURL: API_BASE_URL,
+        baseURL:
+            API_BASE_URL,
 
         headers: {
+
             ...config.headers,
 
             Authorization:
@@ -45,6 +66,8 @@ export async function requestConToken(
 
             "Content-Type":
                 "application/json"
+
         }
+
     });
 }

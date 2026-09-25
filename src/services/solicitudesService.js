@@ -60,3 +60,27 @@ export async function obtenerTodasSolicitudes(
 
     return response.data;
 }
+
+
+export async function actualizarEstadoSolicitud(
+    instance,
+    account,
+    id,
+    estado
+) {
+
+    const response =
+        await requestConToken(
+            instance,
+            account,
+            {
+                method: "PUT",
+                url: `/v1/solicitudes/${id}/estado`,
+                data: {
+                    estado: estado
+                }
+            }
+        );
+
+    return response.data;
+}

@@ -1,77 +1,116 @@
-import './App.css';
-import './styles/dashboard.css';
+import "./App.css";
+import "./styles/dashboard.css";
+
 import {
   AuthenticatedTemplate,
   UnauthenticatedTemplate,
   useMsal
-} from '@azure/msal-react';
-import Layout from './components/Layout';
-import { useState } from 'react';
+} from "@azure/msal-react";
+import { useState } from "react";
 
-// No me deja poner la ruta completaa T-T
-import LoginPage from './pages/LoginPage';
-import MisSolicitudesPage from './pages/MisSolicitudes';
-import NuevaSolicitudPage from './pages/NuevaSolicitud';
+import LoginPage from "./pages/LoginPage";
+import MisSolicitudesPage from "./pages/MisSolicitudes";
+import NuevaSolicitudPage from "./pages/NuevaSolicitud";
+import TodasSolicitudesPage from "./pages/AllSolicitudes";
+import CatalogoPage from "./pages/Catalogo";
 
+import Layout from "./components/Layout";
 
 function App() {
 
-  const { instance, accounts } = useMsal();
+  const {
+    instance,
+    accounts
+  } = useMsal();
 
   const [vistaActual, setVistaActual] =
-    useState("mis-solicitudes");
+    useState(
+      "mis-solicitudes"
+    );
+
+  const usuario =
+    accounts.length > 0
+      ? accounts[0]
+      : null;
+
+  const rol =
+    obtenerRol(
+      usuario
+    );
 
   const cerrarSesion = () => {
     instance.logoutRedirect();
   };
 
-  // ------------ ROL ------------
-  const obtenerRol = () => {
-    if (accounts.length === 0) {
-      return "Cliente";
-    }
-
-    const roles =
-      accounts[0]?.idTokenClaims?.roles || [];
-
-
-    if (roles.includes("ROL_ADMIN")) {
-      return "Administrador";
-    }
-
-
-    if (roles.includes("ROL_OPERADOR")) {
-      return "Operador";
-    }
-
-
-    if (roles.includes("ROL_CLIENTE")) {
-      return "Cliente";
-    }
-
-    return "Cliente";
-  }
-
-
-  // ------------ VISTAS ------------
   const renderizarVista = () => {
-
     switch (vistaActual) {
+      case "inicio":
+        return (
+          <div className="page-container">
+            <div className="page-heading">
+              <div>
+                <h1>
+                  MesaTech Cloud
+                </h1>
+
+                <p>
+                  Plataforma de gestión
+                  de soporte tecnológico.
+                </p>
+
+              </div>
+
+            </div>
+
+
+            <div className="request-form-card">
+
+              <h2>
+                Bienvenido
+              </h2>
+
+              <p>
+                {
+                  usuario?.name ||
+                  "Usuario"
+                }
+              </p>
+
+              <p>
+                Puedes utilizar el menú
+                lateral para gestionar
+                las solicitudes disponibles
+                para tu rol.
+              </p>
+
+            </div>
+
+          </div>
+
+        );
+
 
       case "mis-solicitudes":
+
         return (
+
           <MisSolicitudesPage
+
             onNuevaSolicitud={() =>
               setVistaActual(
                 "nueva-solicitud"
               )
             }
+
           />
+
         );
+
 
       case "nueva-solicitud":
 
         return (
+
           <NuevaSolicitudPage
 
             onCancelar={() =>
@@ -85,87 +124,114 @@ function App() {
                 "mis-solicitudes"
               )
             }
+
           />
+
         );
+
 
       case "todas-solicitudes":
+
+        if (
+          rol !== "Operador" &&
+          rol !== "Administrador"
+        ) {
+
+          return (
+            <NoAutorizado />
+          );
+
+        }
+
+
         return (
-          <div className="page-container">
-            <div className="page-heading">
-              <div>
-                <h1>
-                  Todas las solicitudes
-                </h1>
-                <p>
-                  vale x 1 vista de admin y operador
-                </p>
-              </div>
-            </div>
-          </div>
+          <TodasSolicitudesPage />
         );
+
 
       case "catalogo":
-        return (
 
-          <div className="page-container">
-            <div className="page-heading">
-              <div>
-                <h1>
-                  Catálogo
-                </h1>
-                <p>
-                  Administración de categorías
-                  y prioridades.
-                </p>
-              </div>
-            </div>
-          </div>
+        if (
+          rol !==
+          "Administrador"
+        ) {
+
+          return (
+            <NoAutorizado />
+          );
+
+        }
+
+
+        return (
+          <CatalogoPage />
         );
 
-
-      case "inicio":
-        return (
-
-          <div className="page-container">
-            <div className="page-heading">
-              <div>
-                <h1>
-                  MesaTech Cloud
-                </h1>
-                <p>
-                  Plataforma de gestión
-                  de soporte tecnológico.
-                </p>
-              </div>
-            </div>
-          </div>
-        );
 
       default:
 
-        return null;
+        return (
+
+          <MisSolicitudesPage
+
+            onNuevaSolicitud={() =>
+              setVistaActual(
+                "nueva-solicitud"
+              )
+            }
+
+          />
+
+        );
+
     }
 
   };
 
+
   return (
+
     <>
-      {/* No autenticado */}
+
       <UnauthenticatedTemplate>
+
         <LoginPage />
+
       </UnauthenticatedTemplate>
 
+
       <AuthenticatedTemplate>
-        {accounts.length > 0 && (
+
+        {usuario && (
 
           <Layout
-            usuario={accounts[0]}
-            rol={obtenerRol()}
-            vistaActual={vistaActual}
-            onNavigate={setVistaActual}
-            onLogout={cerrarSesion}
+
+            usuario={
+              usuario
+            }
+
+            rol={
+              rol
+            }
+
+            vistaActual={
+              vistaActual
+            }
+
+            onNavigate={
+              setVistaActual
+            }
+
+            onLogout={
+              cerrarSesion
+            }
+
           >
-            {renderizarVista()}
+
+            {
+              renderizarVista()
+            }
+
           </Layout>
 
         )}
@@ -173,7 +239,85 @@ function App() {
       </AuthenticatedTemplate>
 
     </>
+
   );
+
 }
+
+
+function obtenerRol(
+  usuario
+) {
+
+  const roles =
+    usuario
+      ?.idTokenClaims
+      ?.roles ||
+    [];
+
+
+  if (
+    roles.includes(
+      "ROL_ADMIN"
+    )
+  ) {
+
+    return "Administrador";
+
+  }
+
+
+  if (
+    roles.includes(
+      "ROL_OPERADOR"
+    )
+  ) {
+
+    return "Operador";
+
+  }
+
+
+  if (
+    roles.includes(
+      "ROL_CLIENTE"
+    )
+  ) {
+
+    return "Cliente";
+
+  }
+
+
+  return "Cliente";
+
+}
+
+
+function NoAutorizado() {
+
+  return (
+
+    <div className="page-container">
+
+      <div className="error-state">
+
+        <h3>
+          Acción no autorizada
+        </h3>
+
+        <p>
+          Tu usuario no tiene permisos
+          para acceder a esta sección.
+        </p>
+
+      </div>
+
+    </div>
+
+  );
+
+}
+
 
 export default App;

@@ -1358,4 +1358,166 @@ body {
         font-weight: 500;
     }
 
+    /* =========================
+   ACCIONES SOLICITUDES
+   ========================= */
+
+    .action-buttons {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        white-space: nowrap;
+    }
+
+
+    .status-button {
+        border: 1px solid #d9a600;
+
+        background-color: white;
+
+        color: #8b6800;
+
+        border-radius: 6px;
+
+        padding: 6px 11px;
+
+        font-size: 11px;
+        font-weight: 600;
+
+        cursor: pointer;
+
+        transition: 0.2s;
+    }
+
+
+    .status-button:hover {
+        background-color: #fff8df;
+    }
+
+
+    .status-button:disabled {
+        opacity: 0.45;
+
+        cursor: not-allowed;
+
+        background-color: #f4f5f7;
+
+        border-color: #d5d9df;
+
+        color: #8a929e;
+    }
+
+
+    /* =========================
+   CAMBIO DE ESTADO
+   ========================= */
+
+    .status-modal {
+        max-width: 520px;
+    }
+
+
+    .status-request-info {
+        display: flex;
+        flex-direction: column;
+
+        gap: 6px;
+
+        margin-bottom: 20px;
+    }
+
+
+    .status-request-info>span {
+        color: #7b8798;
+
+        font-size: 11px;
+        font-weight: 700;
+
+        text-transform: uppercase;
+    }
+
+
+    .status-request-info>strong {
+        color: #26364b;
+
+        font-size: 14px;
+
+        font-weight: 600;
+    }
+
+    /* =========================
+   CATÁLOGO
+   ========================= */
+
+    .catalog-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 22px;
+    }
+
+    .catalog-card {
+        background-color: white;
+
+        border: 1px solid #e1e7ef;
+        border-radius: 10px;
+
+        overflow: hidden;
+    }
+
+    .catalog-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        gap: 20px;
+
+        padding: 20px;
+
+        border-bottom: 1px solid #e7ebf0;
+    }
+
+    .catalog-card-header h2 {
+        margin: 0 0 4px;
+
+        color: #17253a;
+
+        font-size: 18px;
+    }
+
+    .catalog-card-header p {
+        margin: 0;
+
+        color: #7b8798;
+
+        font-size: 12px;
+    }
+
+    .catalog-empty {
+        text-align: center !important;
+
+        padding: 30px !important;
+
+        color: #7b8798 !important;
+    }
+
+    .delete-button {
+        border: 1px solid #e0aaaa;
+
+        background-color: white;
+
+        color: #b43131;
+
+        border-radius: 6px;
+
+        padding: 6px 11px;
+
+        font-size: 11px;
+        font-weight: 600;
+
+        cursor: pointer;
+    }
+
+    .delete-button:hover {
+        background-color: #fff0f0;
+    }
 }
