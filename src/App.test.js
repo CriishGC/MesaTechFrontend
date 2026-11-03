@@ -1,8 +1,13 @@
 import { render, screen } from '@testing-library/react';
 import App from './App';
 
-test('renders learn react link', () => {
+jest.mock('@azure/msal-react', () => ({
+  useMsal: () => ({ instance: {}, accounts: [] }),
+  AuthenticatedTemplate: () => null,
+  UnauthenticatedTemplate: ({ children }) => children
+}));
+
+test('muestra el acceso con Microsoft sin una sesión', () => {
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Iniciar sesión con Microsoft' })).toBeInTheDocument();
 });

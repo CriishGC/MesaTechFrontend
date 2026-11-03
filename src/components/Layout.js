@@ -1,6 +1,6 @@
 //import Sidebar from "./components/Sidebar";
 import Header from "./Header";
-import Sidebar from "./Sidebar ";
+import Sidebar from "./Sidebar";
 
 export function Layout({
     children,

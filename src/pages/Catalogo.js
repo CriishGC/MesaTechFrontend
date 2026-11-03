@@ -45,6 +45,7 @@ function CatalogoPage() {
     const [guardando, setGuardando] = useState(false);
 
     const [errorFormulario, setErrorFormulario] = useState("");
+    const [publicacionIncierta, setPublicacionIncierta] = useState(false);
 
     const [formulario, setFormulario] =
         useState({
@@ -131,6 +132,7 @@ function CatalogoPage() {
         });
 
         setErrorFormulario("");
+        setPublicacionIncierta(false);
         setModalAbierto(true);
     };
 
@@ -155,6 +157,7 @@ function CatalogoPage() {
         });
 
         setErrorFormulario("");
+        setPublicacionIncierta(false);
         setModalAbierto(true);
     };
 
@@ -170,6 +173,7 @@ function CatalogoPage() {
         });
 
         setErrorFormulario("");
+        setPublicacionIncierta(false);
         setModalAbierto(true);
     };
 
@@ -193,6 +197,7 @@ function CatalogoPage() {
         });
 
         setErrorFormulario("");
+        setPublicacionIncierta(false);
         setModalAbierto(true);
     };
 
@@ -229,6 +234,7 @@ function CatalogoPage() {
         async (event) => {
 
             event.preventDefault();
+            if (publicacionIncierta) return;
 
             setErrorFormulario("");
             setMensaje("");
@@ -343,7 +349,9 @@ function CatalogoPage() {
 
                 setMensaje(
                     modoFormulario === "crear"
-                        ? "Elemento creado correctamente."
+                        ? (tipoFormulario === "categoria"
+                            ? "Categoría creada. En Nueva solicitud, actualiza las categorías disponibles hasta que aparezca."
+                            : "Elemento creado correctamente.")
                         : "Elemento actualizado correctamente."
                 );
 
@@ -360,11 +368,22 @@ function CatalogoPage() {
                 );
 
 
-                setErrorFormulario(
-                    error.response?.data?.message ||
-                    error.response?.data?.error ||
-                    "No fue posible guardar el elemento."
-                );
+                const detalle = error.response?.data;
+                if (tipoFormulario === "categoria" && modoFormulario === "crear" &&
+                    detalle?.codigo === "PUBLICACION_NO_CONFIRMADA") {
+                    setPublicacionIncierta(true);
+                    setErrorFormulario(
+                        `La categoría ${detalle.categoriaId} quedó guardada, pero la publicación no se confirmó. ` +
+                        `Evento: ${detalle.eventId}. No repitas la creación; verifica el catálogo y el mensaje con el equipo.`
+                    );
+                } else if (tipoFormulario === "categoria" && modoFormulario === "crear" &&
+                    detalle?.codigo === "SERVICIO_NO_DISPONIBLE") {
+                    setPublicacionIncierta(true);
+                    setErrorFormulario("No se pudo confirmar el resultado. Verifica si la categoría quedó guardada antes de intentar crearla nuevamente.");
+                } else {
+                    setErrorFormulario(detalle?.mensaje || detalle?.message || detalle?.error ||
+                        "No fue posible guardar el elemento.");
+                }
 
             } finally {
 
@@ -883,9 +902,7 @@ function CatalogoPage() {
                                     <button
                                         type="submit"
                                         className="primary-button"
-                                        disabled={
-                                            guardando
-                                        }
+                                        disabled={guardando || publicacionIncierta}
                                     >
                                         {
                                             guardando

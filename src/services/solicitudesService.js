@@ -102,3 +102,11 @@ export async function obtenerSolicitudV2(
 
     return response.data;
 }
+// Categorías recibidas y persistidas por el consumidor de Solicitudes.
+export async function obtenerCategoriasLocales(instance, account) {
+    const response = await requestConToken(instance, account, {
+        method: "GET",
+        url: "/v1/solicitudes/categorias"
+    });
+    return response.data;
+}

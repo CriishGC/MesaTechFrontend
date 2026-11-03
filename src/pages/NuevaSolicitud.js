@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useMsal } from "@azure/msal-react";
-import { crearSolicitud } from "../services/solicitudesService";
-import { obtenerCategorias, obtenerPrioridades } from "../services/catalogoService";
+import { crearSolicitud, obtenerCategoriasLocales } from "../services/solicitudesService";
+import { obtenerPrioridades } from "../services/catalogoService";
 
 function NuevaSolicitudPage({
     onCancelar,
@@ -9,11 +9,12 @@ function NuevaSolicitudPage({
 }) {
 
     const { instance, accounts } = useMsal();
+    const account = accounts[0] || null;
 
     const [formulario, setFormulario] = useState({
         titulo: "",
         descripcion: "",
-        categoria: "",
+        categoriaId: "",
         prioridad: ""
     });
 
@@ -31,63 +32,37 @@ function NuevaSolicitudPage({
 
     const [errorCatalogo, setErrorCatalogo] = useState("");
 
+    const cargarCatalogo = useCallback(async () => {
+        if (!account) {
+            setCargandoCatalogo(false);
+            return;
+        }
+        setCargandoCatalogo(true);
+        setErrorCatalogo("");
+        try {
+            const [locales, niveles] = await Promise.all([
+                obtenerCategoriasLocales(instance, account),
+                obtenerPrioridades(instance, account)
+            ]);
+            const disponibles = Array.isArray(locales) ? locales : [];
+            setCategorias(disponibles);
+            setPrioridades(Array.isArray(niveles) ? niveles : []);
+            setFormulario(actual => ({
+                ...actual,
+                categoriaId: disponibles.some(c => String(c.categoriaId) === String(actual.categoriaId))
+                    ? actual.categoriaId : ""
+            }));
+        } catch {
+            setCategorias([]);
+            setErrorCatalogo("No fue posible consultar las categorías disponibles y prioridades. Vuelve a actualizar.");
+        } finally {
+            setCargandoCatalogo(false);
+        }
+    }, [instance, account]);
+
     useEffect(() => {
-
-        const cargarCatalogo = async () => {
-
-            if (accounts.length === 0) {
-                return;
-            }
-
-            setCargandoCatalogo(true);
-            setErrorCatalogo("");
-
-            try {
-
-                const [
-                    categoriasResultado,
-                    prioridadesResultado
-                ] = await Promise.all([
-                    obtenerCategorias(
-                        instance,
-                        accounts[0]
-                    ),
-
-                    obtenerPrioridades(
-                        instance,
-                        accounts[0]
-                    )
-                ]);
-
-                setCategorias(
-                    Array.isArray(categoriasResultado)
-                        ? categoriasResultado
-                        : []
-                );
-
-                setPrioridades(
-                    Array.isArray(prioridadesResultado)
-                        ? prioridadesResultado
-                        : []
-                );
-
-            } catch (error) {
-                console.error(
-                    "Error al cargar catálogo:",
-                    error
-                );
-
-                setErrorCatalogo(
-                    "No fue posible cargar las categorías y prioridades."
-                );
-
-            } finally {
-                setCargandoCatalogo(false);
-            }
-        };
-
         cargarCatalogo();
-    }, [instance, accounts]);
+    }, [cargarCatalogo]);
 
     const manejarCambio = (event) => {
 
@@ -122,7 +97,7 @@ function NuevaSolicitudPage({
                 await crearSolicitud(
                     instance,
                     accounts[0],
-                    formulario
+                    { ...formulario, categoriaId: Number(formulario.categoriaId) }
                 );
 
             console.log(
@@ -138,7 +113,7 @@ function NuevaSolicitudPage({
             setFormulario({
                 titulo: "",
                 descripcion: "",
-                categoria: "",
+                categoriaId: "",
                 prioridad: ""
             });
 
@@ -158,10 +133,13 @@ function NuevaSolicitudPage({
                 error
             );
 
-            setError(
-                error.response?.data?.message ||
-                "No fue posible crear la solicitud."
-            );
+            if (error.response?.status === 409) {
+                setError("La categoría todavía no está disponible en Solicitudes. Actualiza las categorías y vuelve a seleccionarla cuando aparezca.");
+                await cargarCatalogo();
+            } else {
+                setError(error.response?.data?.mensaje || error.response?.data?.message ||
+                    "No fue posible crear la solicitud.");
+            }
 
         } finally {
 
@@ -252,7 +230,7 @@ function NuevaSolicitudPage({
 
                             <div className="form-group">
 
-                                <label htmlFor="categoria">
+                                <label htmlFor="categoriaId">
                                     Categoría
                                     <span className="required">
                                         *
@@ -260,9 +238,9 @@ function NuevaSolicitudPage({
                                 </label>
 
                                 <select
-                                    id="categoria"
-                                    name="categoria"
-                                    value={formulario.categoria}
+                                    id="categoriaId"
+                                    name="categoriaId"
+                                    value={formulario.categoriaId}
                                     onChange={manejarCambio}
                                     disabled={cargandoCatalogo}
                                     required
@@ -278,15 +256,26 @@ function NuevaSolicitudPage({
                                     {categorias.map((categoria) => (
 
                                         <option
-                                            key={categoria.id || categoria.nombre}
-                                            value={categoria.nombre || categoria}
+                                            key={categoria.categoriaId}
+                                            value={categoria.categoriaId}
                                         >
-                                            {categoria.nombre || categoria}
+                                            {categoria.nombre}
                                         </option>
 
                                     ))}
 
                                 </select>
+                                <p className="field-help">
+                                    Solo se muestran categorías que Solicitudes ya recibió.
+                                    Si acabas de crear una, actualiza hasta que aparezca.
+                                </p>
+                                <button type="button" className="secondary-button"
+                                    onClick={cargarCatalogo} disabled={cargandoCatalogo || enviando}>
+                                    Actualizar categorías disponibles
+                                </button>
+                                {!cargandoCatalogo && !errorCatalogo && categorias.length === 0 && (
+                                    <p role="status">Aún no hay categorías disponibles en Solicitudes.</p>
+                                )}
 
                             </div>
 
@@ -389,7 +378,7 @@ function NuevaSolicitudPage({
                             <button
                                 type="submit"
                                 className="primary-button"
-                                disabled={enviando}
+                                disabled={enviando || cargandoCatalogo || !!errorCatalogo || categorias.length === 0}
                             >
                                 {enviando
                                     ? "Creando..."

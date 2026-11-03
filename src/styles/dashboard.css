@@ -752,6 +752,7 @@ body {
     .user-information {
         display: none;
     }
+}
 
     /* =========================
    NUEVA SOLICITUD
@@ -1520,4 +1521,4 @@ body {
     .delete-button:hover {
         background-color: #fff0f0;
     }
-}
+
